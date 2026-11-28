@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A0A0A">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tinoco">
+  <title>Tinoco DriveOS</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/mapbox-gl.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="extras.css">
+  <link rel="stylesheet" href="pro.css">
+</head>
+<body data-view="home">
+  <!-- ============ Pantalla de carga ============ -->
+  <div id="loader" class="boot">
+    <span class="loader"></span>
+    <div class="loader-title">TINOCO <span>DRIVEOS</span></div>
+    <div class="loader-bar"><div id="loaderFill"></div></div>
+    <div id="loaderMsg" class="loader-msg">Calentando motores…</div>
+  </div>
+
+  <!-- ============ Inicio de sesión ============ -->
+  <div id="login" class="login hidden">
+    <div class="login-card">
+      <svg class="logo-svg" viewBox="0 0 120 120" aria-hidden="true">
+      <defs><linearGradient id="lg1" x1="0" x2="1"><stop offset="0" stop-color="#00E5FF"/><stop offset="1" stop-color="#7C4DFF"/></linearGradient></defs>
+      <circle cx="60" cy="60" r="54" fill="#0A0A0A" stroke="#1C1F24" stroke-width="2"/>
+      <path class="logo-arc" d="M24 78 A40 40 0 1 1 96 78" fill="none" stroke="url(#lg1)" stroke-width="9" stroke-linecap="round"/>
+      <g class="logo-needle"><path d="M60 64 L84 38" stroke="#FFB300" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="64" r="7" fill="#FFB300"/></g>
+    </svg>
+      <h1>¿Quién maneja hoy?</h1>
+      <div id="loginProfiles" class="login-profiles"></div>
+      <div id="loginPin" class="login-pin hidden">
+        <div id="pinWho" class="pin-who"></div>
+        <div class="pin-dots"><span></span><span></span><span></span><span></span></div>
+        <div class="pin-pad">
+          <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button>
+          <button>7</button><button>8</button><button>9</button><button data-k="back" aria-label="Volver"><i data-lucide="arrow-left"></i></button><button>0</button><button data-k="del" aria-label="Borrar"><i data-lucide="delete"></i></button>
+        </div>
+      </div>
+      <form id="loginNew" class="login-new hidden" autocomplete="off">
+        <input id="lnName" type="text" maxlength="24" placeholder="Tu nombre" required>
+        <div class="seg" id="lnVehicle"><button type="button" data-v="sedan" class="sel"><i data-lucide="car"></i> Auto</button><button type="button" data-v="moto"><i data-lucide="motorbike"></i> Moto</button></div>
+        <input id="lnPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="PIN de 4 dígitos (opcional)">
+        <div class="row gap"><button type="button" id="lnCancel" class="btn">Cancelar</button><button type="submit" class="btn primary grow">Crear y entrar</button></div>
+      </form>
+      <label class="toggle remember"><input type="checkbox" id="loginRemember" checked> Mantener la sesión en este teléfono</label>
+      <p class="muted small">Las cuentas viven en este dispositivo: tus viajes y ajustes no se suben a ningún servidor.</p>
+    </div>
+  </div>
+
+  <div id="map" aria-label="Mapa"></div>
+  <!-- ============ Dock del tablero ============ -->
+  <aside id="dock" class="dock">
+    <div id="dockClock" class="dock-clock">--:--</div>
+    <button class="dock-btn" data-view="home" aria-label="Inicio"><span class="app-ico ico-home"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.2"/><rect x="13" y="3" width="8" height="8" rx="2.2"/><rect x="3" y="13" width="8" height="8" rx="2.2"/><rect x="13" y="13" width="8" height="8" rx="2.2"/></svg></span><span class="dock-label">Inicio</span></button>
+    <button class="dock-btn" data-view="map" aria-label="Mapa"><span class="app-ico ico-map"><svg viewBox="0 0 24 24"><path d="M12 2.5 20 21l-8-4.2L4 21z"/></svg></span><span class="dock-label">Mapa</span></button>
+    <button class="dock-btn" data-view="music" aria-label="Radio"><span class="app-ico ico-music"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8 17 3.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="8.5" cy="14" r="2.6" fill="#0A0A0A"/><rect x="13" y="11.5" width="5" height="1.6" rx=".8" fill="#0A0A0A"/><rect x="13" y="14.5" width="5" height="1.6" rx=".8" fill="#0A0A0A"/></svg></span><span class="dock-label">Radio</span></button>
+    <button class="dock-btn" data-view="camera" aria-label="Cámara"><span class="app-ico ico-cam"><svg viewBox="0 0 24 24"><path d="M4 7h3l1.6-2h6.8L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6" fill="#0A0A0A"/><circle cx="12" cy="13" r="2" /></svg></span><span class="dock-label">Cámara</span></button>
+    <button class="dock-btn" data-view="trips" aria-label="Viajes"><span class="app-ico ico-trips"><svg viewBox="0 0 24 24"><path d="M5 20V8m7 12V4m7 16v-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span><span class="dock-label">Viajes</span></button>
+    <button class="dock-btn" data-view="more" aria-label="Más"><span class="app-ico ico-gear"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/></svg></span><span class="dock-label">Más</span></button>
+    <div class="dock-foot"><span id="dockNet" class="net-dot" title="Conexión"></span><span id="dockPing">-- ms</span><span id="dockTemp">--°</span></div>
+  </aside>
+
+  <!-- ============ Inicio (tablero con tarjetas) ============ -->
+  <section id="home" class="home">
+    <div class="card card-go">
+      <div class="card-kicker" id="homeHello">Hola</div>
+      <div class="card-big" id="homeClock">--:--</div>
+      <div class="go-row">
+        <button id="goHome" class="go-btn"><span><i data-lucide="house"></i> Casa</span><b id="etaHome">Configurar</b></button>
+        <button id="goWork" class="go-btn"><span><i data-lucide="briefcase"></i> Trabajo</span><b id="etaWork">Configurar</b></button>
+      </div>
+      <button id="goSearch" class="btn primary go-search"><i data-lucide="search"></i> ¿A dónde vamos?</button>
+    </div>
+    <div id="cardNav" class="card card-nav hidden">
+      <div class="nav-row"><div id="homeArrow" class="nav-arrow"><i data-lucide="arrow-up"></i></div>
+        <div><div id="homeDist" class="card-big">—</div><div id="homeInstr" class="card-sub">—</div></div></div>
+      <div id="homeEta" class="card-sub accent">—</div>
+    </div>
+    <div class="card-row">
+      <div class="card card-weather"><div class="card-kicker">Clima</div><div class="wx"><span id="wxIcon"><i data-lucide="cloud-sun"></i></span><b id="wxTemp">--°</b></div><div id="wxText" class="card-sub">Cargando…</div></div>
+      <div class="card card-radar"><div class="card-kicker">Radares</div><div class="wx"><span><i data-lucide="camera"></i></span><b id="radarCount">--</b></div><div id="radarText" class="card-sub">a 3 km</div></div>
+    </div>
+    <div class="card card-hnc"><div class="card-kicker">Hoy No Circula</div><div id="homeHnc" class="card-sub">Configura tu placa en Ajustes</div></div>
+    <div id="rainCard" class="card card-rain hidden"><div class="card-kicker">Lluvia</div><div id="rainText" class="card-sub"></div></div>
+    <div class="card card-music">
+      <div class="row between"><div class="card-kicker">Radio</div><span id="homeProfile" class="profile-chip"></span></div>
+      <div class="np-row"><button id="homePlay" class="play-btn" aria-label="Reproducir"><i data-lucide="play"></i></button>
+        <div class="np-text"><b id="homeStation">Elige una estación</b><span id="homeStationSub" class="card-sub">Rock en español · Rap · CDMX</span></div></div>
+      <div class="music-mini" id="musicMini"></div>
+    </div>
+  </section>
+
+  <!-- ============ App: Música ============ -->
+  <section id="musicView" class="app-view">
+    <h1>Radio</h1>
+    <div class="now-playing glass">
+      <button id="radioPlay" class="play-btn big" aria-label="Reproducir o pausar"><i data-lucide="play"></i></button>
+      <div class="np-text"><b id="radioNow">Nada sonando</b><span id="radioNowSub" class="muted">Toca una estación</span></div>
+      <input id="radioVol" type="range" min="0" max="1" step="0.05" aria-label="Volumen">
+    </div>
+    <div id="genreChips" class="chips genre"></div>
+    <div class="radio-search"><input id="radioSearch" type="search" placeholder="Buscar estación o género (p. ej. Reactor, rap, ska)"><button id="radioSearchBtn" class="btn">Buscar</button></div>
+    <div id="stationList" class="station-list"></div>
+    <h2 class="section-h">Apps de música</h2>
+    <p class="muted small">Se abren aparte; la voz de Tinoco sigue avisando. La radio de Tinoco baja sola el volumen cuando habla.</p>
+    <div id="musicGrid" class="app-grid"></div>
+    <p class="muted small">Estaciones: directorio abierto Radio Browser (radio-browser.info).</p>
+  </section>
+
+  <!-- ============ App: Cámara (dashcam / cámara de casco) ============ -->
+  <section id="cameraView" class="app-view">
+    <h1>Cámara</h1>
+    <div class="cam-stage">
+      <video id="camVideo" playsinline muted autoplay></video>
+      <div id="camOverlay" class="cam-overlay"><span id="camTime">--:--:--</span><span id="camSpeed">0 km/h</span><span id="camRec" class="rec hidden">● REC</span></div>
+      <div id="camEmpty" class="cam-empty">Conecta o activa una cámara: la del teléfono o una cámara USB externa (UVC).</div>
+    </div>
+    <div class="row gap wrap">
+      <select id="camDevice" class="select"></select>
+      <button id="camStart" class="btn primary">Encender</button>
+      <button id="camRecBtn" class="btn"><i data-lucide="circle-dot"></i> Grabar</button>
+      <button id="camPip" class="btn">Ver en el mapa</button>
+      <button id="camStop" class="btn">Apagar</button>
+    </div>
+    <h2 class="section-h">Videos guardados</h2>
+    <div id="clipList" class="clip-list"></div>
+    <p class="muted small">Los videos se guardan en este dispositivo (base de datos interna). Descárgalos para conservarlos. Cámaras de casco tipo GoPro/Insta360 funcionan si el teléfono las reconoce como cámara USB (UVC); las que usan su propia app por WiFi no se pueden leer desde una página web.</p>
+  </section>
+
+  <!-- ============ App: Viajes (base de datos por usuario) ============ -->
+  <section id="tripsView" class="app-view">
+    <div class="row between wrap"><h1>Viajes</h1>
+      <div class="row gap"><select id="profileSel" class="select"></select><button id="profileNew" class="btn">+ Usuario</button></div></div>
+    <div class="stats-grid">
+      <div class="stat"><b id="stTrips">0</b><span>viajes</span></div>
+      <div class="stat"><b id="stKm">0</b><span>km totales</span></div>
+      <div class="stat"><b id="stWeek">0</b><span>km esta semana</span></div>
+      <div class="stat"><b id="stMax">0</b><span>km/h máx.</span></div>
+    </div>
+    <div id="tripList" class="trip-list"></div>
+    <div class="row gap wrap">
+      <button id="tripExport" class="btn">Exportar mis datos (JSON)</button>
+      <button id="profileDel" class="btn danger">Borrar este usuario</button>
+    </div>
+    <p class="muted small">Cada usuario tiene sus propios viajes, favoritos, vehículo y ajustes. Todo vive en este dispositivo.</p>
+  </section>
+
+  <!-- ============ App: Más ============ -->
+  <section id="moreView" class="app-view">
+    <h1>Más</h1>
+    <div class="app-grid">
+      <button class="app-tile" data-go="contacts" style="background:linear-gradient(145deg,#3DDC84,#00A152)"><span class="em"><i data-lucide="phone"></i></span>Contactos</button>
+      <button class="app-tile" data-go="redes" style="background:linear-gradient(145deg,#B388FF,#5E35B1)"><span class="em"><i data-lucide="building-2"></i></span>Redes CDMX</button>
+      <button class="app-tile" data-go="settings" style="background:linear-gradient(145deg,#8A94A0,#4B535D)"><span class="em"><i data-lucide="settings"></i></span>Mi Tinoco</button>
+      <button class="app-tile" data-go="moto" style="background:linear-gradient(145deg,#FF9100,#E65100)"><span class="em"><i data-lucide="motorbike"></i></span>Modo moto</button>
+      <button class="app-tile" id="logoutTile" style="background:linear-gradient(145deg,#37474F,#1C262B)"><span class="em"><i data-lucide="log-out"></i></span>Cerrar sesión</button>
+    </div>
+    <h2 class="section-h">Conexión y latencia</h2>
+    <div class="stats-grid">
+      <div class="stat"><b id="latNet">--</b><span>ms internet</span></div>
+      <div class="stat"><b id="latType">--</b><span>red</span></div>
+      <div class="stat"><b id="latGps">--</b><span>precisión GPS</span></div>
+      <div class="stat"><b id="latGpsAge">--</b><span>edad del GPS</span></div>
+    </div>
+  </section>
+
+  <!-- ============ App: Redes CDMX ============ -->
+  <section id="redesView" class="app-view">
+    <h1>Redes CDMX</h1>
+    <h2 class="section-h">WiFi gratis de la ciudad</h2>
+    <div class="row gap wrap">
+      <button id="wifiNearest" class="btn primary"><i data-lucide="wifi"></i> WiFi gratis más cercano</button>
+      <label class="toggle"><input type="checkbox" id="wifiLayerChk"> Mostrar puntos en el mapa</label>
+    </div>
+    <p id="wifiInfo" class="muted"></p>
+    <h2 class="section-h">Avisos oficiales en vivo</h2>
+    <div id="redesGrid" class="redes-grid"></div>
+    <h2 class="section-h">Emergencias</h2>
+    <div class="row gap wrap">
+      <a class="btn danger" href="tel:911"><i data-lucide="siren"></i> 911</a>
+      <a class="btn" href="tel:5556581111">Locatel 55 5658 1111</a>
+    </div>
+    <p class="muted small">WiFi: Datos Abiertos CDMX (ADIP), 27,281 puntos, CC BY 4.0.</p>
+  </section>
+
+  <!-- ============ Modo moto ============ -->
+  <section id="motoView" class="app-view">
+    <h1>Modo moto</h1>
+    <label class="toggle big"><input type="checkbox" id="motoOn"> Voy en moto</label>
+    <div class="moto-grid">
+      <label class="field">Tu moto (marca y modelo)<input id="motoModel" type="text" maxlength="40" placeholder="p. ej. Italika 250Z"></label>
+      <label class="field">Cilindrada (cc)<input id="motoCC" type="number" min="50" max="2000" step="1" inputmode="numeric"></label>
+    </div>
+    <div class="field">Regla para vías rápidas (carriles centrales)
+      <div class="seg" id="segMotoRule"><button data-v="600">Desde 600 cc</button><button data-v="250">Desde 250 cc</button></div>
+      <span class="muted small">El Reglamento de Tránsito de la CDMX restringe a motos de baja cilindrada en vías de acceso controlado (Periférico, Viaducto, Circuito Interior…). Las fuentes oficiales y periodísticas difieren sobre el límite (250 o 600 cc): elige cuál aplicar.</span>
+      <div id="motoVerdict" class="moto-verdict"></div>
+    </div>
+    <div class="field">¿Ir por vías rápidas?
+      <div class="seg" id="segMotoFast"><button data-v="decide">Mostrar todas y decido yo</button><button data-v="avoid">Evitarlas siempre</button><button data-v="allow">Permitirlas</button></div>
+      <span class="muted small">Con "decido yo", cada ruta te muestra qué tramos son vía rápida y cuántos km, y tú eliges.</span>
+    </div>
+    <ul class="moto-list">
+      <li><i data-lucide="motorbike"></i> Rutas con perfil de motocicleta (Valhalla) + tráfico en vivo.</li>
+      <li><i data-lucide="hand"></i> Botones gigantes para usar con guantes.</li>
+      <li><i data-lucide="cloud-rain"></i> Aviso de lluvia en la próxima hora, para que alcances a ponerte el impermeable.</li>
+      <li><i data-lucide="headphones"></i> Pensado para casco con Bluetooth: avisos antes y con sonido.</li>
+      <li><i data-lucide="camera"></i> Cámara de casco o de manubrio desde la app Cámara.</li>
+    </ul>
+  </section>
+
+  <div id="camPipBox" class="cam-pip hidden"><video id="camPipVideo" playsinline muted autoplay></video><button id="camPipClose" aria-label="Cerrar"><i data-lucide="x"></i></button></div>
+  <audio id="radioAudio" preload="none"></audio>
+
+  <!-- ============ App: Contactos ============ -->
+  <section id="contactsView" class="app-view">
+    <h1>Contactos</h1>
+    <div id="contactList" class="contact-list"></div>
+    <div class="contact-add">
+      <input id="cName" type="text" placeholder="Nombre" maxlength="24">
+      <input id="cPhone" type="tel" placeholder="Celular (10 dígitos)" maxlength="15">
+      <button id="cAdd" class="btn primary">Agregar</button>
+    </div>
+    <p class="muted small">Tus contactos se guardan sólo en este teléfono.</p>
+  </section>
+
+  <div id="speedFx" class="speed-fx" aria-hidden="true"></div>
+  <div id="splash" class="splash hidden" aria-live="polite"></div>
+
+
+  <!-- ============ Barra de búsqueda ============ -->
+  <header id="searchPanel" class="glass">
+    <div class="search-row">
+      <button id="btnBackSearch" class="icon-btn hidden" aria-label="Volver">‹</button>
+      <input id="searchInput" type="search" placeholder="¿A dónde vamos?" autocomplete="off" enterkeyhint="search" aria-label="Buscar dirección o lugar">
+      <button id="btnVoice" class="icon-btn" aria-label="Buscar por voz"><i data-lucide="mic"></i></button>
+    </div>
+    <div id="quickChips" class="chips"></div>
+    <ul id="results" class="results hidden" role="listbox"></ul>
+  </header>
+
+  <!-- ============ Botones flotantes ============ -->
+  <nav id="fab" class="fab">
+    <button id="btnLocate" class="icon-btn glass" aria-label="Centrar en mi ubicación"><i data-lucide="locate-fixed"></i></button>
+    <button id="btnTraffic" class="icon-btn glass on" aria-label="Tráfico"><i data-lucide="traffic-cone"></i></button>
+    <button id="btn3d" class="icon-btn glass" aria-label="Vista 3D o 2D">3D</button>
+    <button id="btnFullscreen" class="icon-btn glass" aria-label="Pantalla completa"><i data-lucide="maximize"></i></button>
+    <button id="btnLayers" class="icon-btn glass" aria-label="Capas y mapa satelital"><i data-lucide="layers"></i></button>
+    <button id="btnSettings" class="icon-btn glass" aria-label="Mi Tinoco"><i data-lucide="settings"></i></button>
+  </nav>
+
+  <!-- ============ Capas del mapa ============ -->
+  <section id="layersPanel" class="layers-panel glass hidden">
+    <div class="row between"><h2>Mapa</h2><button id="layersClose" class="icon-btn" aria-label="Cerrar"><i data-lucide="x"></i></button></div>
+    <div class="style-row">
+      <button data-style="standard" class="style-opt"><i data-lucide="box"></i><span>3D</span></button>
+      <button data-style="satellite" class="style-opt"><i data-lucide="satellite"></i><span>Satélite</span></button>
+      <button data-style="satellite3d" class="style-opt"><i data-lucide="mountain"></i><span>Satélite 3D</span></button>
+    </div>
+    <h3>En tiempo real</h3>
+    <label class="toggle"><input type="checkbox" id="lyTraffic"> <i data-lucide="traffic-cone"></i> Tráfico en vivo</label>
+    <label class="toggle"><input type="checkbox" id="lyRain"> <i data-lucide="cloud-rain"></i> Radar de lluvia en vivo</label>
+    <label class="toggle"><input type="checkbox" id="lyRadars"> <i data-lucide="camera"></i> Radares de fotocívica</label>
+    <label class="toggle"><input type="checkbox" id="lyWifi"> <i data-lucide="wifi"></i> WiFi gratis CDMX</label>
+    <p class="muted small">La foto satelital es de alta resolución pero no es video en vivo; lo que va en tiempo real son el tráfico, los incidentes y el radar de lluvia (RainViewer).</p>
+  </section>
+  <div id="rainChip" class="rain-chip hidden"><i data-lucide="cloud-rain"></i> <span id="rainChipTime">Radar</span></div>
+  <div id="funCard" class="fun-card hidden"><i data-lucide="lightbulb"></i><div><b id="funKind">Dato curioso</b><span id="funText"></span></div></div>
+
+  <!-- ============ Ficha del destino ============ -->
+  <section id="placeSheet" class="sheet glass hidden">
+    <div class="sheet-grip"></div>
+    <h2 id="placeName"></h2>
+    <p id="placeAddr" class="muted"></p>
+    <div class="row gap">
+      <button id="btnRoutes" class="btn primary grow">Ver rutas</button>
+      <button id="btnSaveHome" class="btn" aria-label="Guardar como Casa"><i data-lucide="house"></i></button>
+      <button id="btnSaveWork" class="btn" aria-label="Guardar como Trabajo"><i data-lucide="briefcase"></i></button>
+    </div>
+  </section>
+
+  <!-- ============ Rutas alternativas ============ -->
+  <section id="routesSheet" class="sheet glass hidden">
+    <div class="sheet-grip"></div>
+    <div class="row between">
+      <h2 id="routesTitle">Rutas</h2>
+      <label class="toggle"><input type="checkbox" id="chkTolls"> Evitar cuotas</label>
+    </div>
+    <div id="routeCards" class="route-cards"></div>
+    <div class="row gap">
+      <button id="btnCloseRoutes" class="btn">Cancelar</button>
+      <button id="btnSimulate" class="btn" aria-label="Simular recorrido"><i data-lucide="circle-play"></i> Simular</button>
+      <button id="btnStart" class="btn primary grow">Iniciar <i data-lucide="navigation"></i></button>
+    </div>
+  </section>
+
+  <!-- ============ Navegación ============ -->
+  <section id="navBanner" class="nav-banner glass hidden">
+    <div id="navArrow" class="nav-arrow"><i data-lucide="arrow-up"></i></div>
+    <div class="nav-text">
+      <div id="navDist" class="nav-dist">—</div>
+      <div id="navInstr" class="nav-instr">—</div>
+      <div id="navThen" class="nav-then hidden"></div>
+    </div>
+  </section>
+  <div id="streetPill" class="street-pill hidden"></div>
+  <div id="radarAlert" class="radar-alert hidden"></div>
+  <div id="speedo" class="speedo hidden">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="42"/><circle id="speedArc" class="arc" cx="50" cy="50" r="42"/></svg>
+    <span id="speedVal">0</span><small>km/h</small>
+  </div>
+  <section id="navBar" class="nav-bar glass hidden">
+    <div class="nav-eta">
+      <div id="navEtaTime" class="big">--:--</div>
+      <div id="navEtaRest" class="muted">— min · — km</div>
+    </div>
+    <button id="btnAltNav" class="icon-btn" aria-label="Ver todas las rutas"><i data-lucide="split"></i></button>
+    <button id="btnShare" class="icon-btn" aria-label="Compartir llegada"><i data-lucide="share-2"></i></button>
+    <button id="btnHud" class="icon-btn" aria-label="Modo HUD"><i data-lucide="projector"></i></button>
+    <button id="btnMute" class="icon-btn" aria-label="Silenciar voz"><i data-lucide="volume-2"></i></button>
+    <button id="btnEndNav" class="btn danger" aria-label="Terminar"><i data-lucide="x"></i></button>
+  </section>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ============ HUD (reflejo en el parabrisas) ============ -->
+  <div id="hud" class="hud hidden" aria-label="Modo HUD, toca para salir">
+    <div class="hud-inner">
+      <div id="hudSpeed" class="hud-speed">0</div>
+      <div class="hud-unit">KM/H</div>
+      <div class="hud-turn"><span id="hudArrow"><i data-lucide="arrow-up"></i></span> <span id="hudDist">—</span></div>
+      <div id="hudRadar" class="hud-radar"></div>
+    </div>
+  </div>
+
+  <!-- ============ Resumen del viaje ============ -->
+  <section id="tripSheet" class="sheet glass hidden">
+    <div class="sheet-grip"></div>
+    <h2><i data-lucide="flag"></i> <span id="tripDest"></span></h2>
+    <div class="trip-grid">
+      <div><b id="tripDist">—</b><span>recorridos</span></div>
+      <div><b id="tripTime">—</b><span>de viaje</span></div>
+      <div><b id="tripAvg">—</b><span>promedio</span></div>
+      <div><b id="tripMax">—</b><span>máxima</span></div>
+    </div>
+    <button id="btnTripOk" class="btn primary" style="width:100%">Listo</button>
+  </section>
+
+  <div id="hncBanner" class="hnc hidden"></div>
+
+  <!-- ============ Mi Tinoco (personalización) ============ -->
+  <section id="settings" class="settings glass hidden" aria-label="Mi Tinoco">
+    <div class="row between">
+      <h2>Mi Tinoco</h2>
+      <button id="btnCloseSettings" class="icon-btn" aria-label="Cerrar"><i data-lucide="x"></i></button>
+    </div>
+    <label class="field">Tu nombre<input id="setName" type="text" maxlength="24" placeholder="Para saludarte"></label>
+    <div class="field">Color
+      <div id="accentRow" class="accent-row"></div>
+    </div>
+    <div class="field">Tu vehículo
+      <div id="vehicleRow" class="vehicle-row"></div>
+    </div>
+    <div class="field">Color del vehículo
+      <div id="vehicleColorRow" class="accent-row"></div>
+    </div>
+    <label class="field">Tamaño del vehículo
+      <input id="setVehicleSize" type="range" min="28" max="64" step="2">
+    </label>
+    <div class="field">Luz del mapa
+      <div class="seg" id="segLight">
+        <button data-v="auto">Auto</button><button data-v="day">Día</button><button data-v="dusk">Atardecer</button><button data-v="night">Noche</button>
+      </div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="setVoice"> Voz del asistente</label>
+    <div class="field">Motor de voz
+      <div class="seg" id="segVoiceEngine"><button data-v="neural">Voz neuronal Tinoco</button><button data-v="system">Voz del sistema</button></div>
+      <div id="neuralBox" class="neural-box">
+        <select id="setNeuralVoice" class="select"><option value="es_MX-claude-high">Claude · México (alta calidad)</option><option value="es_MX-ald-medium">Ald · México</option></select>
+        <div class="loader-bar small"><div id="neuralFill"></div></div>
+        <span id="neuralStatus" class="muted small">Voz natural que corre en tu teléfono (sin Microsoft, sin internet después de descargarla). Descarga única de ~60 MB.</span>
+        <button id="neuralGet" class="btn primary">Descargar y activar</button>
+      </div>
+    </div>
+    <div class="field">Comentarios durante el viaje
+      <div class="seg" id="segFun"><button data-v="both">Chistes y datos</button><button data-v="facts">Sólo datos</button><button data-v="jokes">Sólo chistes</button><button data-v="off">Nada</button></div>
+    </div>
+    <label class="field">Voz del sistema
+      <select id="setVoiceName" class="select"></select>
+      <span id="voiceHint" class="muted small"></span>
+    </label>
+    <label class="field">Velocidad de la voz <input id="setVoiceRate" type="range" min="0.8" max="1.3" step="0.05"></label>
+    <label class="field">Tono de la voz <input id="setVoicePitch" type="range" min="0.8" max="1.2" step="0.05"></label>
+    <label class="toggle"><input type="checkbox" id="setChimes"> Sonidos de aviso</label>
+    <label class="toggle"><input type="checkbox" id="setRadars"> Avisos de radares (fotocívicas)</label>
+    <label class="toggle"><input type="checkbox" id="setBuildings"> Edificios 3D</label>
+    <label class="field">Aviso de velocidad: <b id="speedLimitLabel">apagado</b>
+      <input id="setSpeedLimit" type="range" min="0" max="140" step="10">
+    </label>
+    <div class="field">Hoy No Circula (CDMX y Edomex)
+      <div class="row gap">
+        <select id="setPlate" class="select"><option value="">Último dígito de placa</option>
+          <option>0</option><option>1</option><option>2</option><option>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select>
+        <select id="setHolo" class="select"><option value="">Holograma</option>
+          <option value="00">00</option><option value="0">0</option><option value="1">1</option><option value="2">2</option></select>
+      </div>
+      <span id="hncStatus" class="muted small"></span>
+    </div>
+    <label class="toggle"><input type="checkbox" id="setSim"> Modo demostración (simula el manejo)</label>
+    <div class="row gap">
+      <button id="btnTestVoice" class="btn">Probar voz</button>
+      <button id="btnClearFavs" class="btn">Borrar Casa/Trabajo</button>
+    </div>
+    <p class="muted small">Radares: Datos Abiertos CDMX (SSC), CC BY 4.0. Mapa, búsqueda y rutas © Mapbox © OpenStreetMap. Tus favoritos y ajustes se guardan sólo en este dispositivo.</p>
+  </section>
+
+  <script type="importmap">{ "imports": { "onnxruntime-web": "./vendor/ort/ort.wasm.min.js" } }</script>
+  <script src="vendor/lucide.min.js"></script>
+  <script src="config.js"></script>
+  <script src="db.js"></script>
+  <script src="vendor/mapbox-gl.js"></script>
+  <script src="app.js"></script>
+  <script src="shell.js"></script>
+  <script src="extras.js"></script>
+  <script src="pro.js"></script>
+  <script src="transit.js"></script>
+  <script src="drive.js"></script>
+</body>
+</html>

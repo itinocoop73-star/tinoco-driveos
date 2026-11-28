@@ -1,0 +1,89 @@
+/* ===== Vistas nuevas ===== */
+body[data-view="camera"] #cameraView, body[data-view="trips"] #tripsView, body[data-view="more"] #moreView,
+body[data-view="redes"] #redesView, body[data-view="moto"] #motoView { display: block; }
+.ico-cam { background: linear-gradient(145deg, #FFD54F, #FF8F00); }
+.ico-trips { background: linear-gradient(145deg, #7C4DFF, #3D1FB8); }
+.dock-foot #dockPing { font-size: 12px; }
+.wrap { flex-wrap: wrap; }
+.section-h { font: 700 18px var(--hud-font); letter-spacing: 1px; text-transform: uppercase; color: var(--accent); margin: 26px 0 10px; }
+.app-view { animation: viewIn .28s cubic-bezier(.2,.9,.3,1); }
+@keyframes viewIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+.home { animation: viewIn .3s cubic-bezier(.2,.9,.3,1); }
+.card { transition: transform .18s ease, border-color .2s; }
+.card:active { transform: scale(.985); }
+
+/* ===== Radio ===== */
+.now-playing { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 22px; margin: 10px 0 14px; }
+.np-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.np-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.np-text b { font: 700 18px "Outfit", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.play-btn { width: 52px; height: 52px; border-radius: 50%; border: none; background: var(--accent); color: #041014; font-size: 20px; cursor: pointer; flex: none; box-shadow: 0 0 18px rgba(0,229,255,.35); }
+.play-btn.big { width: 64px; height: 64px; font-size: 24px; }
+.play-btn.playing { animation: beat 1.2s ease-in-out infinite; }
+@keyframes beat { 50% { box-shadow: 0 0 0 8px rgba(0,229,255,.12), 0 0 22px rgba(0,229,255,.5); } }
+#radioVol { width: 110px; accent-color: var(--accent); }
+.genre .chip.sel { background: var(--accent); color: #041014; border-color: transparent; }
+.radio-search { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 10px 0; }
+.radio-search input { height: 50px; border-radius: 14px; border: 1px solid var(--line); background: #15171A; color: var(--text); padding: 0 14px; font: 500 16px "Outfit", sans-serif; }
+.station-list { display: flex; flex-direction: column; gap: 8px; }
+.station { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: #131518; border: 1px solid var(--line); cursor: pointer; }
+.station.on { border-color: var(--accent); background: #0F1A1C; }
+.station img, .station .logo { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; background: #22262B; display: grid; place-items: center; font-size: 22px; flex: none; }
+.station .meta { flex: 1; min-width: 0; }
+.station .meta b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 16px; }
+.station .meta span { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.profile-chip { font: 600 12px "Outfit", sans-serif; color: var(--muted); }
+
+/* ===== Cámara ===== */
+.cam-stage { position: relative; border-radius: 22px; overflow: hidden; background: #000; aspect-ratio: 16/9; max-height: 55vh; margin: 10px 0 14px; border: 1px solid var(--line); }
+.cam-stage video { width: 100%; height: 100%; object-fit: cover; }
+.cam-overlay { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; gap: 14px; font: 700 15px var(--hud-font); color: #fff; text-shadow: 0 2px 4px #000; }
+.cam-overlay .rec { color: #FF1744; animation: blink 1s steps(2) infinite; margin-left: auto; }
+@keyframes blink { 50% { opacity: .2; } }
+.cam-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: var(--muted); }
+.clip-list { display: flex; flex-direction: column; gap: 8px; }
+.clip { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #131518; border: 1px solid var(--line); }
+.clip span { flex: 1; }
+.cam-pip { position: fixed; z-index: 8; right: 12px; bottom: calc(170px + var(--db) + var(--safe-bottom)); width: min(40vw, 220px); aspect-ratio: 16/10; border-radius: 16px; overflow: hidden;
+  border: 2px solid var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,.6); background: #000; touch-action: none; }
+.cam-pip video { width: 100%; height: 100%; object-fit: cover; }
+.cam-pip button { position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(0,0,0,.6); color: #fff; }
+
+/* ===== Viajes ===== */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 14px 0; }
+.stat { background: #131518; border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+.stat b { font: 700 28px var(--hud-font); color: var(--accent); }
+.stat span { color: var(--muted); font-size: 13px; }
+.trip-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.trip { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: #131518; border: 1px solid var(--line); }
+.trip .ic { font-size: 24px; }
+.trip .info { flex: 1; min-width: 0; }
+.trip .info b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trip .info span { color: var(--muted); font-size: 13px; }
+.trip button { min-height: 44px; }
+
+/* ===== Redes ===== */
+.redes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.red { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: #131518; border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.red .em { font-size: 26px; }
+.red b { display: block; }
+.red span { color: var(--muted); font-size: 13px; }
+
+/* ===== Lluvia ===== */
+.card-rain { border-color: #448AFF; box-shadow: 0 0 22px rgba(68,138,255,.2); }
+
+/* ===== MODO MOTO: botones gigantes, alto contraste ===== */
+.toggle.big { font-size: 22px; font-weight: 700; min-height: 64px; }
+.toggle.big input { width: 30px; height: 30px; }
+.moto-list { line-height: 1.9; font-size: 17px; padding-left: 4px; list-style: none; }
+body.moto .nav-dist { font-size: 44px; }
+body.moto .nav-instr { font-size: 23px; font-weight: 600; }
+body.moto .nav-arrow { font-size: 72px; width: 84px; }
+body.moto .icon-btn { width: 60px; height: 60px; font-size: 26px; }
+body.moto .nav-bar .icon-btn { width: 52px; height: 52px; }
+body.moto .btn { min-height: 60px; font-size: 19px; }
+body.moto .speedo { width: 124px; height: 124px; }
+body.moto .speedo span { font-size: 42px; }
+body.moto .go-btn { padding: 16px; }
+body.moto .route-card .time { font-size: 34px; }
